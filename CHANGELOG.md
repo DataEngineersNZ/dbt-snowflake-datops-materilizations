@@ -7,8 +7,13 @@
 * Added `snowflake_create_python_stored_procedure_statement` macro, generating `CREATE OR REPLACE PROCEDURE ... LANGUAGE PYTHON RUNTIME_VERSION = ... PACKAGES = (...) HANDLER = '...' EXTERNAL_ACCESS_INTEGRATIONS = (...) SECRETS = (...)` DDL. Non-Python procedures are unaffected -- `snowflake__stored_procedure.sql` only dispatches to the new macro when `preferred_language|upper == 'PYTHON'`, otherwise it calls the existing `snowflake_create_stored_procedure_statement` macro exactly as before.
 
 ### Testing
-* Added `test_stored_procedure_python` (runs in standard CI) asserting a Python stored procedure with `runtime_version`/`packages`/`handler_name` is created correctly (`assert_stored_procedure_python_exists`).
+* Added `test_stored_procedure_python` (runs in standard CI) asserting a Python stored procedure with `runtime_version`/`packages`/`handler_name` is created correctly (`assert_stored_procedure_python_exists`, which checks `PROCEDURE_LANGUAGE = 'PYTHON'` and the exact `ARGUMENT_SIGNATURE` via `INFORMATION_SCHEMA.PROCEDURES`, not just schema+name, so a same-named non-Python or differently-signed procedure cannot pass it).
 * Added `test_stored_procedure_python_eai` (tagged `requires_account_admin`, excluded from standard CI `dbt run` like the existing `external_access_integration` test) for `dbt parse`/`dbt compile` coverage of the `external_access_integrations_refs` branch, referencing the existing `test_external_access_integration` fixture.
+
+### Fixed (PR #42 review)
+* `secrets` was rendered via `secrets|join(', ')`, which (being a mapping) iterated keys only and dropped the required `'key'=secret_name` assignment, producing an invalid `SECRETS` clause whenever `secrets` was non-empty. Now renders each mapping entry as `'key'=secret_name`.
+* An empty `packages` or `imports` list still emitted the clause (`PACKAGES = ('')`), which Snowflake rejects. Both clauses are now omitted when the list is empty.
+* `runtime_version`/`handler_name` left unset on a `preferred_language: python` model previously reached the DDL as the literal string `'None'`, so Snowflake (not dbt) rejected the procedure. Both are now validated at compile time via `exceptions.raise_compiler_error`.
 
 ## 1.2.0 - Scope Hook Macros to Current Selection/Project
 

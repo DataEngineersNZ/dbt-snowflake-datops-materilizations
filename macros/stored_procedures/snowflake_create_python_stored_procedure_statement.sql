@@ -6,18 +6,18 @@ create or replace procedure {{ relation.include(database=(not temporary), schema
 returns {{ return_type }}
 language python
 runtime_version = '{{ runtime_version }}'
-{% if imports is not none -%}
+{% if imports is not none and imports|length > 0 -%}
 imports = ('{{ imports|join('\', \'') }}')
 {%- endif %}
-{% if packages is not none -%}
+{% if packages is not none and packages|length > 0 -%}
 packages = ('{{ packages|join('\', \'') }}')
 {%- endif %}
 handler = '{{ handler_name }}'
 {% if external_access_integrations is not none %}
 external_access_integrations = ({{ external_access_integrations|join(', ') }})
 {%- endif %}
-{% if secrets is not none %}
-secrets = ({{ secrets|join(', ') }})
+{% if secrets is not none and secrets|length > 0 %}
+secrets = ({% for secret_variable_name, secret_name in secrets.items() %}'{{ secret_variable_name }}'={{ secret_name }}{% if not loop.last %}, {% endif %}{% endfor %})
 {%- endif %}
 execute as {{ execute_as }}
 AS
@@ -27,3 +27,4 @@ $$
 ;
 
 {%- endmacro -%}
+

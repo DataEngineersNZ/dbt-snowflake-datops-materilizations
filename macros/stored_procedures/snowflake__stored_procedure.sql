@@ -33,6 +33,14 @@
   {% if external_access_integrations|length == 0 %}
     {% set external_access_integrations = none %}
   {% endif %}
+  {% if preferred_language|upper == 'PYTHON' %}
+    {% if runtime_version is none %}
+      {% do exceptions.raise_compiler_error("stored_procedure " ~ identifier ~ ": 'runtime_version' is required when preferred_language is 'python'.") %}
+    {% endif %}
+    {% if handler_name is none %}
+      {% do exceptions.raise_compiler_error("stored_procedure " ~ identifier ~ ": 'handler_name' is required when preferred_language is 'python'.") %}
+    {% endif %}
+  {% endif %}
   /* end python-only properties */
 
   {%- set target_relation = api.Relation.create( identifier=identifier, schema=schema, database=database) -%}
