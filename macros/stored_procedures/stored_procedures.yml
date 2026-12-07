@@ -13,10 +13,24 @@ macros:
       - `return_type` (string, default: 'varchar') — Return type of the procedure
       - `execute_as` (string, default: 'owner') — Execution context: 'owner' or 'caller'
       - `include_copy_grants` (bool, default: true) — Include COPY GRANTS in the CREATE statement
+
+      **Python-only config options** (apply when `preferred_language` is 'PYTHON'):
+      - `runtime_version` (string) — Python runtime version, e.g. '3.11'
+      - `packages` (list) — Package dependencies, e.g. `['snowflake-snowpark-python', 'requests']`
+      - `handler_name` (string) — Handler function name within the procedure body
+      - `imports` (list) — Import paths (e.g. staged files/modules)
+      - `external_access_integrations` (list) — Fully qualified external access integration names
+      - `external_access_integrations_refs` (list) — dbt ref names for external access integrations (resolved automatically)
+      - `secrets` (mapping) — Secrets available to the procedure
     docs:
       show: true
 
   - name: snowflake_create_stored_procedure_statement
     description: Generates the CREATE OR REPLACE PROCEDURE DDL statement with language, parameters, return type, and body.
+    docs:
+      show: false
+
+  - name: snowflake_create_python_stored_procedure_statement
+    description: Generates the CREATE OR REPLACE PROCEDURE DDL for Python procedures with runtime, packages, handler, imports, external access integrations, and secrets.
     docs:
       show: false

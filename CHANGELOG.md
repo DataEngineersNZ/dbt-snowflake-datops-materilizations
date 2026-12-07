@@ -1,5 +1,15 @@
 # dbt_dataengineers_materializations Changelog
 
+## 1.3.0 - Python Stored Procedure Support
+
+### Added
+* `stored_procedure` materialization now supports `preferred_language: python`, mirroring the existing `user_defined_function` materialization's Python support. New config options: `runtime_version`, `packages`, `handler_name`, `imports`, `external_access_integrations`, `external_access_integrations_refs` (resolved via the same `_refs` + environment-suffix convention as `user_defined_function` and `external_access_integration`), and `secrets`.
+* Added `snowflake_create_python_stored_procedure_statement` macro, generating `CREATE OR REPLACE PROCEDURE ... LANGUAGE PYTHON RUNTIME_VERSION = ... PACKAGES = (...) HANDLER = '...' EXTERNAL_ACCESS_INTEGRATIONS = (...) SECRETS = (...)` DDL. Non-Python procedures are unaffected -- `snowflake__stored_procedure.sql` only dispatches to the new macro when `preferred_language|upper == 'PYTHON'`, otherwise it calls the existing `snowflake_create_stored_procedure_statement` macro exactly as before.
+
+### Testing
+* Added `test_stored_procedure_python` (runs in standard CI) asserting a Python stored procedure with `runtime_version`/`packages`/`handler_name` is created correctly (`assert_stored_procedure_python_exists`).
+* Added `test_stored_procedure_python_eai` (tagged `requires_account_admin`, excluded from standard CI `dbt run` like the existing `external_access_integration` test) for `dbt parse`/`dbt compile` coverage of the `external_access_integrations_refs` branch, referencing the existing `test_external_access_integration` fixture.
+
 ## 1.2.0 - Scope Hook Macros to Current Selection/Project
 
 ### Added
