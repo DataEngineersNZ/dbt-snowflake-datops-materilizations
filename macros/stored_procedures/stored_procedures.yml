@@ -13,10 +13,24 @@ macros:
       - `return_type` (string, default: 'varchar') — Return type of the procedure
       - `execute_as` (string, default: 'owner') — Execution context: 'owner' or 'caller'
       - `include_copy_grants` (bool, default: true) — Include COPY GRANTS in the CREATE statement
+
+      **Python-only config options** (apply when `preferred_language` is 'PYTHON'; `runtime_version` and `handler_name` are required and raise a compiler error if missing):
+      - `runtime_version` (string, required) — Python runtime version, e.g. '3.11'
+      - `packages` (list) — Package dependencies, e.g. `['snowflake-snowpark-python', 'requests']`
+      - `handler_name` (string, required) — Handler function name within the procedure body
+      - `imports` (list) — Import paths (e.g. staged files/modules)
+      - `external_access_integrations` (list) — Fully qualified external access integration names
+      - `external_access_integrations_refs` (list) — dbt ref names for external access integrations (resolved automatically, using the referenced model's own alias). This resolves to a *name*, not a dbt dependency edge — if the referenced integration is built in the same run, add an explicit `depends_on:` comment referencing the integration model above the materialization config, using the comment syntax valid for the procedure's own language (`#` for Python, `--` for SQL — see `test_stored_procedure_python_eai.sql`) so dbt orders the build correctly without corrupting the procedure body.
+      - `secrets` (mapping, e.g. `{'cred1': 'mysecret1'}`, or a pre-formatted list for UDF-style compatibility) — Secrets available to the procedure, rendered as `SECRETS = ('cred1'=mysecret1)`
     docs:
       show: true
 
   - name: snowflake_create_stored_procedure_statement
     description: Generates the CREATE OR REPLACE PROCEDURE DDL statement with language, parameters, return type, and body.
+    docs:
+      show: false
+
+  - name: snowflake_create_python_stored_procedure_statement
+    description: Generates the CREATE OR REPLACE PROCEDURE DDL for Python procedures with runtime, packages, handler, imports, external access integrations, and secrets.
     docs:
       show: false

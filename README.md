@@ -44,7 +44,7 @@ Purpose: Custom dbt materializations for managing Snowflake infrastructure objec
 Add the following to your `packages.yml` file:
 ```yaml
   - git: https://github.com/DataEngineersNZ/dbt-snowflake-datops-materilizations.git
-    revision: "1.2.0"
+    revision: "1.3.0"
 ```
 
 For Snowflake Cortex Materializations add the following:
@@ -267,6 +267,8 @@ Config options:
 
 Materialization name: `stored_procedure`
 
+#### SQL Stored Procedure
+
 ```sql
 {{
     config(
@@ -285,12 +287,35 @@ Config options:
 
 | property | description | required | default |
 |---|---|---|---|
-| `preferred_language` | language (`sql`) | no | `sql` |
+| `preferred_language` | language (`sql`, `python`) | no | `sql` |
 | `override_name` | override procedure name | no | `model['alias']` |
 | `parameters` | parameters as string | no | |
 | `return_type` | return type | no | `varchar` |
 | `execute_as` | `OWNER` or `CALLER` | no | `owner` |
 | `include_copy_grants` | include copy grants | no | `true` |
+
+#### Python Stored Procedure
+
+```sql
+{{
+    config(
+        materialized='stored_procedure',
+        meta={
+            'preferred_language': 'python',
+            'runtime_version': '3.11',
+            'packages': ['snowflake-snowpark-python', 'requests'],
+            'handler_name': 'main',
+            'external_access_integrations': ['MY_EXTERNAL_ACCESS_INTEGRATION'],
+            'return_type': 'VARCHAR'
+        }
+    )
+}}
+
+def main(session):
+    ...
+```
+
+Additional config (python only): `runtime_version`, `packages`, `handler_name`, `imports`, `external_access_integrations`, `external_access_integrations_refs`, `secrets`
 
 ----
 

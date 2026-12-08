@@ -20,7 +20,7 @@ Add the following to your `packages.yml` file:
 ```yaml
 packages:
   - git: https://github.com/DataEngineersNZ/dbt-snowflake-datops-materilizations.git
-    revision: "1.2.0"
+    revision: "1.3.0"
 ```
 
 For Snowflake Cortex Materializations add the following to your `packages.yml` file:
@@ -346,6 +346,8 @@ Usage
 | `return_type`         | specifies the stored procedure return type                                                               | no       | `varchar`          |
 | `execute_as`          | specifies the role that the stored procedure should be executed as. Options include `OWNER` and `CALLER` | no       | `owner`            |
 | `include_copy_grants` | specifies if the stored procedure should include copy grants                                             | no       | `true`             |
+
+`preferred_language` also accepts `python`. When set to `python`, the following additional config options apply: `runtime_version`, `packages`, `handler_name`, `imports`, `external_access_integrations`, `external_access_integrations_refs`, `secrets` -- see the "Python Stored Procedure" example in README.md for usage.
 
 ### File Formats
 
