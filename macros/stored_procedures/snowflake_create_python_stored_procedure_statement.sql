@@ -17,7 +17,7 @@ handler = '{{ handler_name }}'
 external_access_integrations = ({{ external_access_integrations|join(', ') }})
 {%- endif %}
 {% if secrets is not none and secrets|length > 0 %}
-secrets = ({% for secret_variable_name, secret_name in secrets.items() %}'{{ secret_variable_name }}'={{ secret_name }}{% if not loop.last %}, {% endif %}{% endfor %})
+secrets = ({% if secrets is mapping %}{% for secret_variable_name, secret_name in secrets.items() %}'{{ secret_variable_name }}'={{ secret_name }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{ secrets|join(', ') }}{% endif %})
 {%- endif %}
 execute as {{ execute_as }}
 AS

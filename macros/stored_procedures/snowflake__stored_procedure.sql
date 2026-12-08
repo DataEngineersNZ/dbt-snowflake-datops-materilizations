@@ -27,7 +27,8 @@
     {% endif %}
   {% endif %}
   {% for integration in external_access_integrations_refs %}
-    {% set integration_name = integration ~ "_" ~  target.name|replace('local-dev', database|replace(var('target_database_replacement'), ''))|replace('-', '_')   %}
+    {% set integration_relation = dbt_dataengineers_materializations.resolve_relation_ref(integration) %}
+    {% set integration_name = integration_relation.identifier ~ "_" ~  target.name|replace('local-dev', database|replace(var('target_database_replacement'), ''))|replace('-', '_')   %}
     {% do external_access_integrations.append(integration_name) %}
   {% endfor %}
   {% if external_access_integrations|length == 0 %}

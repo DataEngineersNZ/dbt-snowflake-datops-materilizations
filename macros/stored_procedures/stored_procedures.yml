@@ -20,8 +20,8 @@ macros:
       - `handler_name` (string, required) — Handler function name within the procedure body
       - `imports` (list) — Import paths (e.g. staged files/modules)
       - `external_access_integrations` (list) — Fully qualified external access integration names
-      - `external_access_integrations_refs` (list) — dbt ref names for external access integrations (resolved automatically). This resolves to a *name*, not a dbt dependency edge — if the referenced integration is built in the same run, add an explicit `-- depends_on:` comment referencing the integration model above the materialization config (see `test_stored_procedure_python_eai.sql`) so dbt orders the build correctly.
-      - `secrets` (mapping, e.g. `{'cred1': 'mysecret1'}`) — Secrets available to the procedure, rendered as `SECRETS = ('cred1'=mysecret1)`
+      - `external_access_integrations_refs` (list) — dbt ref names for external access integrations (resolved automatically, using the referenced model's own alias). This resolves to a *name*, not a dbt dependency edge — if the referenced integration is built in the same run, add an explicit `depends_on:` comment referencing the integration model above the materialization config, using the comment syntax valid for the procedure's own language (`#` for Python, `--` for SQL — see `test_stored_procedure_python_eai.sql`) so dbt orders the build correctly without corrupting the procedure body.
+      - `secrets` (mapping, e.g. `{'cred1': 'mysecret1'}`, or a pre-formatted list for UDF-style compatibility) — Secrets available to the procedure, rendered as `SECRETS = ('cred1'=mysecret1)`
     docs:
       show: true
 

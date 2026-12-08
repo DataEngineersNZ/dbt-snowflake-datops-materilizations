@@ -11,9 +11,11 @@
 * Added `test_stored_procedure_python_eai` (tagged `requires_account_admin`, excluded from standard CI `dbt run` like the existing `external_access_integration` test) for `dbt parse`/`dbt compile` coverage of the `external_access_integrations_refs` branch, referencing the existing `test_external_access_integration` fixture.
 
 ### Fixed (PR #42 review)
-* `secrets` was rendered via `secrets|join(', ')`, which (being a mapping) iterated keys only and dropped the required `'key'=secret_name` assignment, producing an invalid `SECRETS` clause whenever `secrets` was non-empty. Now renders each mapping entry as `'key'=secret_name`.
+* `secrets` was rendered via `secrets|join(', ')`, which (being a mapping) iterated keys only and dropped the required `'key'=secret_name` assignment, producing an invalid `SECRETS` clause whenever `secrets` was non-empty. Now renders each mapping entry as `'key'=secret_name` when `secrets` is a mapping, and falls back to joining pre-formatted entries when given as a list (for UDF-style config compatibility).
 * An empty `packages` or `imports` list still emitted the clause (`PACKAGES = ('')`), which Snowflake rejects. Both clauses are now omitted when the list is empty.
 * `runtime_version`/`handler_name` left unset on a `preferred_language: python` model previously reached the DDL as the literal string `'None'`, so Snowflake (not dbt) rejected the procedure. Both are now validated at compile time via `exceptions.raise_compiler_error`.
+* `external_access_integrations_refs` built the environment-suffixed integration name from the literal `ref()` string (the model's logical/file name), not its alias, so a referenced integration model with a custom `override_name`/alias resolved to the wrong, nonexistent integration name. Now resolves the referenced node's actual alias via `resolve_relation_ref` (the same helper `external_access_integration`'s own ref resolution uses) before appending the environment suffix.
+* `test_stored_procedure_python_eai.sql`'s dependency/rationale comments used SQL `--` syntax above the Python handler body, which is embedded verbatim as the procedure source -- making it invalid Python. Changed to Python `#` comments (the `{{ ref(...) }}` call inside still gets dbt's normal static dependency extraction regardless of comment style).
 
 ## 1.2.0 - Scope Hook Macros to Current Selection/Project
 
