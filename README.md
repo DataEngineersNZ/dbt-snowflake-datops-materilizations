@@ -573,6 +573,19 @@ Transient table with time travel example:
 SELECT * FROM {{ source('raw', 'audit_log') }}
 ```
 
+#### Column Defaults
+
+Set `default` in a column's `config.meta` (in the model's schema YAML) to add a `DEFAULT` clause for that column. Works for both standard and hybrid immutable tables.
+
+```yaml
+columns:
+  - name: created_at
+    data_type: timestamp_ntz
+    config:
+      meta:
+        default: "CURRENT_TIMESTAMP()"
+```
+
 #### Hybrid Tables
 
 ```sql

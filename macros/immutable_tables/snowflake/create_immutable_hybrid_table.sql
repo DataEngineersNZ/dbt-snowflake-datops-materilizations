@@ -8,6 +8,8 @@
         {%- set column_description = column.description | default('') | replace("'","''") -%}
         {%- set primary_key = column.name in primary_keys -%}
         {%- set is_unique = column.get("config", {}).get("meta", {}).get('is_unique', false) -%}
+        {%- set default_value = column.get("config", {}).get("meta", {}).get('default', none) -%}
+        {%- set default_clause = ("DEFAULT " ~ default_value ~ " ") if default_value is not none else "" -%}
         {%- if primary_key -%}
             {%- set auto_increment = column.get("config", {}).get("meta", {}).get('auto_increment', true) -%}
             {% if auto_increment %}
@@ -28,7 +30,7 @@
         {%- else -%}
             {%- set additional_column_detail = "COMMENT '" ~ column_description ~ "'" -%}
         {%- endif -%}
-        {{column.name}} {{column.data_type}} {{ additional_column_detail }}
+        {{column.name}} {{column.data_type}} {{ default_clause }}{{ additional_column_detail }}
         {{- ',' if not loop.last -}}
     {% endfor %}
     {%- if primary_keys | length > 1 -%}

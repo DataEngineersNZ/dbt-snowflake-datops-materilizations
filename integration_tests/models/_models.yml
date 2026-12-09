@@ -10,3 +10,18 @@ models:
             auto_increment: false
       - name: name
         data_type: VARCHAR(100)
+      - name: status
+        data_type: VARCHAR(100)
+        config:
+          meta:
+            default: "'active'"
+
+  - name: test_immutable_table_defaults
+    columns:
+      - name: id
+        data_type: NUMBER(38,0)
+      - name: status
+        data_type: VARCHAR(100)
+        config:
+          meta:
+            default: "'pending'"

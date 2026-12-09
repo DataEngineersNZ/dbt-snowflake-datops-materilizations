@@ -8,4 +8,5 @@
 
 SELECT
     1 AS id,
-    'hybrid_record'::VARCHAR(100) AS name
+    'hybrid_record'::VARCHAR(100) AS name,
+    'active'::VARCHAR(100) AS status
