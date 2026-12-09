@@ -570,6 +570,8 @@ An immutable table is a table that is created once and never updated. This is us
 | `enable_change_tracking`     | Specifies whether to enable change tracking on the table  (ignored if is_hybrid is set to true)                                                                                                                             | no       | `false`           |
 | `is_hybrid`                  | Specifies if the table should be created as a hybrid table or not                                                                                                                                                           | no       | `false`           |
 
+To add a `DEFAULT` clause to a column, set `default` to a SQL expression under that column's `config.meta` in the model's schema YAML. This works for both standard and hybrid immutable tables.
+
 ### Immutable Tables (Hybrid)
 
 A hybrid immutable table is a table that is created once and never updated. This is useful for tables that are used for reference data, tables that are used for audit purposes or where you will be populating via other mechanisms such as tasks or stored procedures.

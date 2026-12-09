@@ -1,5 +1,14 @@
 # dbt_dataengineers_materializations Changelog
 
+## 1.4.0 - Immutable Table Column Defaults
+
+### Added
+* `immutable_table` materialization (both standard and hybrid variants) now supports column-level `DEFAULT` clauses, configured via `default: "<sql expression>"` under a column's `config.meta` in the model's schema YAML. For standard (non-hybrid) tables, an explicit column list is only emitted in the `CREATE TABLE ... AS SELECT` statement when at least one column defines a `default`; columns without one are listed by name only (type inferred from the `SELECT`), and columns with a default require their `data_type` to be declared in schema YAML. For hybrid tables, the `DEFAULT` clause is inserted into the existing per-column definition alongside `NOT NULL`/`PRIMARY KEY`/`UNIQUE`/`COMMENT`.
+* `create_immutable_table_as` now accepts an optional `model` argument (defaults to `none`) so it can inspect column `meta` for defaults; existing call sites were updated to pass `model` through.
+
+### Testing
+* Added `test_immutable_table_defaults` asserting a standard immutable table applies a configured column default, verified via `assert_immutable_table_default_applied` checking `INFORMATION_SCHEMA.COLUMNS.COLUMN_DEFAULT`.
+
 ## 1.3.0 - Python Stored Procedure Support
 
 ### Added

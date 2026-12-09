@@ -40,25 +40,25 @@
         {% if is_hybrid %}
             {% set build_sql = dbt_dataengineers_materializations.create_immutable_hybrid_table(target_relation, create_statement, model) %}
         {% else %}
-            {% set build_sql = dbt_dataengineers_materializations.create_immutable_table_as(target_relation, create_statement, is_transient, data_retention_in_days, max_data_extension_in_days, enable_change_tracking, sql) %}
+            {% set build_sql = dbt_dataengineers_materializations.create_immutable_table_as(target_relation, create_statement, is_transient, data_retention_in_days, max_data_extension_in_days, enable_change_tracking, sql, model) %}
         {% endif %}
     {% elif existing_relation.is_view  %}
         {#-- Can't overwrite a view with a table - we must drop --#}
         {{ log("Dropping relation " ~ target_relation ~ " because it is a " ~ existing_relation.type ~ " and this model is a immutable table.") }}
         {% do adapter.drop_relation(existing_relation) %}
         {% if is_hybrid %}
-            {% set build_sql = dbt_dataengineers_materializations.create_immutable_hybrid_table(target_relation, create_statement) %}
+            {% set build_sql = dbt_dataengineers_materializations.create_immutable_hybrid_table(target_relation, create_statement, model) %}
         {% else %}
-            {% set build_sql = dbt_dataengineers_materializations.create_immutable_table_as(target_relation, create_statement, is_transient, data_retention_in_days, max_data_extension_in_days, enable_change_tracking, sql) %}
+            {% set build_sql = dbt_dataengineers_materializations.create_immutable_table_as(target_relation, create_statement, is_transient, data_retention_in_days, max_data_extension_in_days, enable_change_tracking, sql, model) %}
         {% endif %}
     {% elif dbt_dataengineers_materializations.check_if_transient(existing_relation.schema, existing_relation.identifier) %}
         {% if create_or_replace or allow_transient_removal %}
             {{ log("Dropping relation " ~ target_relation ~ " because it is a transient table.", info=True) }}
             {% do adapter.drop_relation(existing_relation) %}
             {% if is_hybrid %}
-                {% set build_sql = dbt_dataengineers_materializations.create_immutable_hybrid_table(target_relation, create_statement) %}
+                {% set build_sql = dbt_dataengineers_materializations.create_immutable_hybrid_table(target_relation, create_statement, model) %}
             {% else %}
-                {% set build_sql = dbt_dataengineers_materializations.create_immutable_table_as(target_relation, create_statement, is_transient, data_retention_in_days, max_data_extension_in_days, enable_change_tracking, sql) %}
+                {% set build_sql = dbt_dataengineers_materializations.create_immutable_table_as(target_relation, create_statement, is_transient, data_retention_in_days, max_data_extension_in_days, enable_change_tracking, sql, model) %}
             {% endif %}
         {% endif %}
     {% endif %}

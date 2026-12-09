@@ -17,6 +17,9 @@ macros:
       - `max_data_extension_in_days` (int) — Maximum data extension time in days
       - `change_tracking` (bool, default: false) — Enable change tracking on the table
       - `primary_keys` (list) — Column names for the primary key (hybrid tables only)
+
+      **Column-level config (set under column `config.meta`):**
+      - `default` (string) — SQL expression used as the column's DEFAULT clause
     docs:
       show: true
 
