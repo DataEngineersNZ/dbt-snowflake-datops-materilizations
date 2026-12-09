@@ -44,13 +44,13 @@ Purpose: Custom dbt materializations for managing Snowflake infrastructure objec
 Add the following to your `packages.yml` file:
 ```yaml
   - git: https://github.com/DataEngineersNZ/dbt-snowflake-datops-materilizations.git
-    revision: "1.3.0"
+    revision: "1.4.0"
 ```
 
 For Snowflake Cortex Materializations add the following:
 ```yaml
   - package: monitorial-io/dbt_monitorial_snowflake_cortex
-    version: 1.3.1
+    version: 1.6.0
   - package: Snowflake-Labs/dbt_semantic_view
     version: 1.0.6
 ```
