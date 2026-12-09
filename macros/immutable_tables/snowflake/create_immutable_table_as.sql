@@ -1,17 +1,25 @@
 {% macro create_immutable_table_as(relation, create_statement, is_transient, data_retention_in_days, max_data_extension_in_days, enable_change_tracking, sql, model=none) -%}
 
-{%- set columns = model.columns.values() if model else [] -%}
-{%- set has_defaults = columns | selectattr("config.meta.default", "defined") | list | length > 0 -%}
+{%- set column_defaults = {} -%}
+{%- set column_data_types = {} -%}
+{%- for column in (model.columns.values() if model else []) -%}
+    {%- set default_value = column.get("config", {}).get("meta", {}).get("default", none) -%}
+    {%- if default_value is not none -%}
+        {%- do column_defaults.update({column.name | upper: default_value}) -%}
+        {%- do column_data_types.update({column.name | upper: column.data_type}) -%}
+    {%- endif -%}
+{%- endfor -%}
 
 {{ create_statement }} {{ relation.include(database=(not temporary), schema=(not temporary)) }}
-{% if has_defaults -%}
+{% if column_defaults | length > 0 -%}
 (
-    {%- for column in columns %}
-        {%- set default_value = column.get("config", {}).get("meta", {}).get("default", none) -%}
+    {%- set query_columns = get_columns_in_query(sql) -%}
+    {%- for column_name in query_columns %}
+        {%- set default_value = column_defaults.get(column_name | upper, none) -%}
         {%- if default_value is not none -%}
-            {{ column.name }} {{ column.data_type }} DEFAULT {{ default_value }}
+            {{ adapter.quote(column_name) }} {{ column_data_types.get(column_name | upper) }} DEFAULT {{ default_value }}
         {%- else -%}
-            {{ column.name }}
+            {{ adapter.quote(column_name) }}
         {%- endif -%}
         {{- ',' if not loop.last -}}
     {% endfor %}
